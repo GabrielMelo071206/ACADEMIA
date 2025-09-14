@@ -1,0 +1,82 @@
+{% extends 'layouts/admin_layout.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Tabela de Clientes</h2>
+        <a href="/clientes/novo" class="btn btn-success">Cadastrar Cliente</a>
+    </div>
+    
+    <table class="table table-striped table-hover">
+        <thead>
+            <tr>
+                <th scope="col">#</th>
+                <th scope="col">Nome</th>
+                <th scope="col">Plano</th>
+                <th scope="col">Duração Restante</th>
+                <th scope="col">Ativo</th>
+                <th scope="col">Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for cliente in clientes %}
+        <tr>
+            <th scope="row">{{ cliente.id_cliente }}</th>
+            <td>{{ cliente.nome }}</td>
+            <td>{{ cliente.nome_plano }}</td>
+            <td>{{ cliente.periodo_assinatura }} dia(s)</td>
+            <td>
+                {% if cliente.ativo %}
+                    <span class="text-success">Sim</span>
+                {% else %}
+                    <span class="text-danger">Não</span>
+                {% endif %}
+            </td>
+            <td>
+                <a href="{{ url_for('editar_cliente', cliente_id=cliente.id_cliente) }}" class="btn btn-sm btn-primary">Editar</a>
+                <a href="{{ url_for('excluir_cliente', cliente_id=cliente.id_cliente) }}" class="btn btn-sm btn-danger" onclick="return confirm('Tem certeza que deseja excluir este cliente?');">Excluir</a>
+                
+                <button type="button" class="btn btn-sm btn-info text-white" data-bs-toggle="modal" data-bs-target="#senhaModal" data-nome="{{ cliente.nome }}" data-senha="{{ cliente.senha }}">
+                    Ver Senha
+                </button>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="modal fade" id="senhaModal" tabindex="-1" aria-labelledby="senhaModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="senhaModalLabel">Senha do Cliente</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p>A senha de acesso do cliente <strong id="modal-cliente-nome"></strong> é:</p>
+        <h4 class="text-center" id="modal-cliente-senha"></h4>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  var senhaModal = document.getElementById('senhaModal');
+  senhaModal.addEventListener('show.bs.modal', function (event) {
+    var button = event.relatedTarget;
+    var nomeCliente = button.getAttribute('data-nome');
+    var senhaCliente = button.getAttribute('data-senha');
+    
+    var modalTitle = senhaModal.querySelector('.modal-title');
+    var modalNome = senhaModal.querySelector('#modal-cliente-nome');
+    var modalSenha = senhaModal.querySelector('#modal-cliente-senha');
+    
+    modalNome.textContent = nomeCliente;
+    modalSenha.textContent = senhaCliente;
+  });
+</script>
+{% endblock %}
